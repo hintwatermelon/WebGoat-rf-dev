@@ -50,6 +50,10 @@ public class UserService implements UserDetailsService {
   }
 
   private void createLessonsForUser(WebGoatUser webGoatUser) {
+    // Validate that the username is a safe schema name (only letters, digits, or underscore, starting with a letter, max length 30)
+    if (!isValidSchemaName(webGoatUser.getUsername())) {
+        throw new IllegalArgumentException("Invalid schema name: " + webGoatUser.getUsername());
+    }
     jdbcTemplate.execute("CREATE SCHEMA \"" + webGoatUser.getUsername() + "\" authorization dba");
     flywayLessons.apply(webGoatUser.getUsername()).migrate();
   }
@@ -57,4 +61,10 @@ public class UserService implements UserDetailsService {
   public List<WebGoatUser> getAllUsers() {
     return userRepository.findAll();
   }
+
+  private boolean isValidSchemaName(String schemaName) {
+      return schemaName != null && schemaName.matches("^[A-Za-z][A-Za-z0-9_]{0,29}$");
+  }
+
+
 }
