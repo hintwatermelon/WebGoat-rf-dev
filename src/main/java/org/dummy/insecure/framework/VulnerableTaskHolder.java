@@ -64,7 +64,11 @@ public class VulnerableTaskHolder implements Serializable {
         && taskAction.length() < 22) {
       log.info("about to execute: {}", taskAction);
       try {
-        Process p = Runtime.getRuntime().exec(taskAction);
+                // Validate taskAction to avoid command injection. Update regex if additional commands are allowed.
+        if (!taskAction.matches("^(sleep|ping)\s+[0-9]+$")) {
+          throw new IllegalArgumentException("Invalid taskAction");
+        }
+        Process p = Runtime.getRuntime().exec(taskAction.split(" "));
         BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream()));
         String line = null;
         while ((line = in.readLine()) != null) {
